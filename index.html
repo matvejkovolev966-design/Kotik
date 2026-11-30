@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мур-Тапалка для Вики — Лакомства и Избранное</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #2b1436;
+      color: #fffdf9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app {
+      position: relative;
+      max-width: 470px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 13px 14px;
+      gap: 8px;
+      background: radial-gradient(circle at 50% 24%, #4d2261 0%, #2b1436 68%, #1d0c26 100%);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pill {
+      background: #3b1b4a;
+      border: 2px solid #8a4fa8;
+      border-bottom-width: 4px;
+      border-radius: 13px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .c-pink { color: #ff85b3; }
+    .c-gold { color: #ffd166; }
+    .c-mint { color: #72efdd; }
+
+    .btn-mini {
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 12px;
+      border: 2px solid #9d63bd;
+      border-bottom-width: 4px;
+      background: #552b6e;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-mini:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .compliment-box {
+      background: linear-gradient(180deg, #4b2361 0%, #341745 100%);
+      border: 2.5px solid #ff85b3;
+      border-bottom-width: 5px;
+      border-radius: 20px;
+      padding: 11px 14px;
+      min-height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      z-index: 8;
+    }
+
+    .compliment-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compliment-tag {
+      font-size: 10px;
+      font-weight: 900;
+      color: #ffd166;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .fav-btn {
+      border: 2px solid #ff85b3;
+      border-radius: 11px;
+      background: #2b1338;
+      color: #ff85b3;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+
+    .fav-btn.saved {
+      background: #ff5d8f;
+      border-color: #ffe5ec;
+      color: #ffffff;
+    }
+
+    .compliment-text {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #ffffff;
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.95); }
+      55% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    .card-pop {
+      animation: cardPop 0.24s ease;
+    }
+
+    .cat-stage {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 185px;
+    }
+
+    .cat-halo {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 133, 179, 0.28) 0%, rgba(255, 209, 102, 0.08) 55%, transparent 72%);
+      pointer-events: none;
+    }
+
+    .cat-btn {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      border-radius: 50%;
+      border: 4px solid #ffd166;
+      border-bottom-width: 8px;
+      background: linear-gradient(180deg, #ff9ebb 0%, #f4609a 100%);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+      z-index: 5;
+    }
+
+    .cat-btn.squish {
+      transform: scale(0.9, 1.07);
+    }
+
+    .cat-face {
+      font-size: 78px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+      transition: transform 0.12s ease;
+    }
+
+    .cat-btn.squish .cat-face {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .treat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      width: 100%;
+      z-index: 6;
+    }
+
+    .treat-btn {
+      padding: 6px 6px;
+      border-radius: 13px;
+      border: 2px solid #8a4fa8;
+      border-bottom-width: 4px;
+      background: #391947;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .treat-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .treat-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    @keyframes floatHeart {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(0.75) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--dx, 0px)), -44px) scale(1.15) rotate(var(--rot, 10deg));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), -88px) scale(0.9) rotate(var(--rot, -10deg));
+      }
+    }
+
+    .fly-heart {
+      position: absolute;
+      font-size: 22px;
+      pointer-events: none;
+      z-index: 15;
+      animation: floatHeart 0.85s ease-out forwards;
+    }
+
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    /* Модальный список избранных комплиментов */
+    .fav-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 6, 22, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+    }
+
+    .fav-modal.open {
+      display: flex;
+    }
+
+    .fav-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 78%;
+      background: #321642;
+      border: 2.5px solid #ff85b3;
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fav-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffd166;
+    }
+
+    .fav-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .fav-item {
+      background: #220e2e;
+      border: 1.5px solid #75408f;
+      border-radius: 13px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.35;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="stats-row">
+        <div class="pill c-pink">💖 Тапов: <span id="tapsVal">0</span></div>
+        <div class="pill c-gold">✨ Уникальных: <span id="uniqueVal">0</span></div>
+        <div class="pill c-mint">🍬 Лакомств: <span id="treatsVal">3</span></div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="btn-mini" id="openFavBtn">❤️ <span id="favCountVal">0</span></button>
+        <button class="btn-mini" id="soundBtn">🔊</button>
+      </div>
+    </div>
+
+    <div class="compliment-box" id="complimentBox">
+      <div class="compliment-top">
+        <span class="compliment-tag" id="complimentTag">Для самой особенной Вики</span>
+        <button class="fav-btn" id="favToggleBtn">🤍 В избранное</button>
+      </div>
+      <div class="compliment-text" id="complimentText">
+        Тапни по котику, чтобы открыть первый комплимент для Вики!
+      </div>
+    </div>
+
+    <div class="cat-stage" id="catStage">
+      <div class="cat-halo"></div>
+      <button class="cat-btn" id="catBtn" aria-label="Погладить котика">
+        <span class="cat-face" id="catFace">🐱</span>
+      </button>
+
+      <div class="treat-row">
+        <button class="treat-btn" data-treat="🐟" id="treatFish">🐟 Рыбка (+3)</button>
+        <button class="treat-btn" data-treat="🥛" id="treatMilk">🥛 Молочко (+4)</button>
+        <button class="treat-btn" data-treat="🍪" id="treatCookie">🍪 Печенька (+5)</button>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="pill" style="font-size:11px;">💾 Прогресс сохранён</div>
+      <button class="btn-mini" id="resetBtn">🔄 Сброс</button>
+    </div>
+  </div>
+
+  <div class="fav-modal" id="favModal">
+    <div class="fav-card">
+      <div class="fav-head">
+        <span>❤️ Избранные комплименты для Вики</span>
+        <button class="btn-mini" id="closeFavBtn">✕</button>
+      </div>
+      <div class="fav-list" id="favList"></div>
+    </div>
+  </div>
+  <script>
+    const SAVE_KEY = "vika_cat_tapper_v2";
+
+    const BASE_COMPLIMENTS = [
+      "Вика, твоя улыбка способна за секунду растопить даже самый пасмурный и тяжёлый день.",
+      "Вика, рядом с тобой мир становится мягче, теплее и намного счастливее.",
+      "В тебе столько искреннего света, что ты украшаешь любое место, куда заходишь.",
+      "Вика, твой смех — один из самых красивых и поднимающих настроение звуков на свете.",
+      "У тебя редкое умение замечать детали и делать обычные моменты по-настоящему тёплыми.",
+      "Вика, в твоих глазах столько живости и доброты, что хочется смотреть на них снова и снова.",
+      "Ты умеешь быть и нежной, и собранной, и удивительно настоящей одновременно.",
+      "Вика, с тобой легко быть собой и хочется становиться лучше каждый день.",
+      "Твоя харизма не требует громких слов — она чувствуется в каждом жесте и взгляде.",
+      "Вика, ты как любимая песня, которую хочется включать на повтор снова и снова.",
+      "В тебе сочетается удивительная красота и внутреннее тепло, от которого становится спокойно.",
+      "Вика, даже когда ты просто молча смотришь в окно, в этом есть своё особое очарование.",
+      "Твоё чувство юмора делает любой разговор живым, лёгким и незабываемым.",
+      "Вика, ты умеешь поддержать так, что сразу верится: всё обязательно получится.",
+      "В тебе есть какая-то волшебная искра, которая заряжает всех вокруг.",
+      "Вика, твоя нежность ощущается как тёплый плед в прохладный вечер.",
+      "Ты невероятно притягательная — в тебе есть гармония, грация и свой неповторимый стиль.",
+      "Вика, даже маленькие мелочи в твоём исполнении выглядят мило и трогательно.",
+      "С тобой время бежит незаметно, потому что рядом всегда интересно и уютно.",
+      "Вика, ты заслуживаешь самых красивых слов, самых ярких цветов и самого доброго счастья.",
+      "Твоя искренность подкупает с первой секунды — рядом с тобой нет фальши.",
+      "Вика, в твоей улыбке столько солнца, что его хватит на целый город.",
+      "Ты умеешь превращать обычный вечер в маленькое личное приключение.",
+      "Вика, у тебя потрясающее сочетание мягкости и внутренней силы.",
+      "Когда ты радуешься чему-то, это передаётся сразу и хочется улыбаться вместе с тобой.",
+      "Вика, ты удивительно красивая — и внешне, и тем, как тепло относишься к людям.",
+      "Твоя забота чувствуется даже в мелочах, и это делает тебя по-настоящему особенной.",
+      "Вика, рядом с тобой исчезает суета и остаётся только хорошее настроение.",
+      "У тебя волшебный взгляд, в котором прячутся тысячи мыслей и эмоций.",
+      "Вика, ты как глоток свежего воздуха в бесконечном потоке серых будней.",
+      "Твой голос звучит так уютно, что хочется слушать его бесконечно.",
+      "Вика, ты умеешь вдохновлять просто тем, какая ты есть.",
+      "В тебе есть редкое изящество и естественность, которую невозможно подделать.",
+      "Вика, каждый новый день с мыслью о тебе становится светлее.",
+      "Ты невероятно милая, когда хмуришься, и просто ослепительная, когда улыбаешься.",
+      "Вика, твоя душа словно создана из света, доброты и тонкого вкуса.",
+      "С тобой даже самые простые прогулки превращаются в тёплые воспоминания.",
+      "Вика, ты умеешь находить правильные слова даже тогда, когда всем непросто.",
+      "В тебе столько обаяния, что устоять перед ним просто невозможно.",
+      "Вика, ты — настоящее сокровище, которое хочется беречь и радовать каждый день.",
+      "Твоя энергия такая живая и светлая, что рядом невозможно заскучать.",
+      "Вика, ты выглядишь потрясающе, даже когда просто отдыхаешь дома.",
+      "В тебе есть удивительная глубина и при этом лёгкость, как у летнего ветерка.",
+      "Вика, твои эмоции такие настоящие и живые, что на них хочется смотреть вечно.",
+      "Ты умеешь делать мир вокруг добрее просто своим присутствием.",
+      "Вика, в тебе есть свой особенный магнетизм, от которого кружится голова.",
+      "Твоя доброта не показная — она настоящая, тихая и очень надёжная.",
+      "Вика, с тобой хочется мечтать о большом и верить в самое хорошее.",
+      "Ты удивительно гармоничная — в тебе всё на своих местах.",
+      "Вика, каждый твой комплимент или шутка оставляют после себя тёплое послевкусие."
+    ];
+
+    const OPENERS = [
+      "Вика,",
+      "Милая Вика,",
+      "Нежная Вика,",
+      "Яркая Вика,",
+      "Прекрасная Вика,",
+      "Восхитительная Вика,"
+    ];
+
+    const CORES = [
+      "твоя улыбка делает любой день по-настоящему солнечным",
+      "твои глаза светятся таким искренним теплом, что становится легко на душе",
+      "твой смех звучит как самая лучшая и светлая мелодия",
+      "рядом с тобой всегда уютно, спокойно и по-особенному радостно",
+      "твоя естественная красота и шарм покоряют с первого взгляда",
+      "в тебе идеально сочетаются нежность, живость и тонкое чувство юмора",
+      "твоя доброта и забота чувствуются даже в самых маленьких мелочах",
+      "ты умеешь превращать обычные моменты в тёплые и счастливые воспоминания",
+      "твоя харизма и светлая энергия наполняют пространство вокруг",
+      "ты вдохновляешь просто тем, какая ты настоящая, красивая и живая",
+      "в каждом твоём жесте и взгляде есть своё особое очарование",
+      "с тобой хочется улыбаться чаще и верить в самое лучшее",
+      "ты выглядишь потрясающе и умеешь украсить собой любой день",
+      "твоя искренность делает тебя по-настоящему редким и ценным человеком"
+    ];
+
+    const ENDINGS = [
+      "— и это делает тебя неповторимой.",
+      "— спасибо тебе за этот свет.",
+      "— хочется любоваться этим снова и снова.",
+      "— в этом твоя особенная магия.",
+      "— ты заслуживаешь самого тёплого счастья.",
+      "— это согревает лучше любого пледа.",
+      "— рядом с тобой мир становится лучше."
+    ];
+
+    function buildUniquePool() {
+      const set = new Set();
+      const list = [];
+
+      for (const item of BASE_COMPLIMENTS) {
+        const clean = item.trim();
+        if (!set.has(clean)) {
+          set.add(clean);
+          list.push(clean);
+        }
+      }
+
+      for (const op of OPENERS) {
+        for (const co of CORES) {
+          for (const en of ENDINGS) {
+            const phrase = `${op} ${co} ${en}`.replace(/\s+/g, " ").trim();
+            if (!set.has(phrase)) {
+              set.add(phrase);
+              list.push(phrase);
+            }
+          }
+        }
+      }
+
+      return list;
+    }
+
+    const ALL_COMPLIMENTS = buildUniquePool();
+    const defaultState = {
+      taps: 0,
+      treats: 3,
+      soundOn: true,
+      seen: [],
+      favorites: [],
+      currentText: "Тапни по котику, чтобы открыть первый комплимент для Вики!",
+      currentNum: 0
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          seen: Array.isArray(parsed.seen) ? parsed.seen : [],
+          favorites: Array.isArray(parsed.favorites) ? parsed.favorites : []
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    let extraCounter = 1;
+
+    function saveState() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    const sfx = {
+      ctx: null,
+      ensure() {
+        if (!state.soundOn) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+      tone(f1, f2, dur, type = "sine", vol = 0.11, delay = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const t = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, t);
+        if (f2) osc.frequency.exponentialRampToValueAtTime(Math.max(50, f2), t + dur);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      },
+      meowTap() {
+        this.tone(440, 720, 0.09, "sine", 0.11, 0);
+        this.tone(660, 880, 0.08, "triangle", 0.08, 0.05);
+      },
+      treatYum() {
+        this.tone(523.25, null, 0.07, "triangle", 0.12, 0);
+        this.tone(659.25, null, 0.07, "triangle", 0.12, 0.06);
+        this.tone(783.99, 987.77, 0.11, "triangle", 0.13, 0.12);
+      },
+      resetSound() {
+        this.tone(360, 220, 0.12, "triangle", 0.1, 0);
+      }
+    };
+
+    const CAT_FACES = ["🐱", "😻", "😺", "😽", "🐈", "🥰"];
+    const HEARTS = ["💖", "💕", "💗", "✨", "🌸", "💘"];
+    const seenSet = new Set(state.seen);
+
+    function pickNextUniqueCompliment() {
+      const unseenIndices = [];
+      for (let i = 0; i < ALL_COMPLIMENTS.length; i++) {
+        if (!seenSet.has(i)) unseenIndices.push(i);
+      }
+
+      if (unseenIndices.length > 0) {
+        const randPos = Math.floor(Math.random() * unseenIndices.length);
+        const idx = unseenIndices[randPos];
+        seenSet.add(idx);
+        state.seen = Array.from(seenSet);
+        return ALL_COMPLIMENTS[idx];
+      }
+
+      while (true) {
+        const op = OPENERS[Math.floor(Math.random() * OPENERS.length)];
+        const co = CORES[Math.floor(Math.random() * CORES.length)];
+        const en = ENDINGS[Math.floor(Math.random() * ENDINGS.length)];
+        const candidate = `${op} ${co} ${en} (особенный момент #${extraCounter++})`;
+        if (!state.seen.includes(candidate)) {
+          state.seen.push(candidate);
+          return candidate;
+        }
+      }
+    }
+
+    function spawnBurst(clientX, clientY, symbol = null, count = 1) {
+      const stage = document.getElementById("catStage");
+      const rect = stage.getBoundingClientRect();
+      const bx = clientX ? clientX - rect.left : rect.width * 0.5;
+      const by = clientY ? clientY - rect.top : rect.height * 0.42;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "fly-heart";
+        el.textContent = symbol || HEARTS[Math.floor(Math.random() * HEARTS.length)];
+        el.style.left = `${bx + (i - (count - 1) / 2) * 26}px`;
+        el.style.top = `${by}px`;
+        el.style.setProperty("--dx", `${Math.round((Math.random() - 0.5) * 76)}px`);
+        el.style.setProperty("--rot", `${Math.round((Math.random() - 0.5) * 34)}deg`);
+        stage.appendChild(el);
+        setTimeout(() => el.remove(), 880);
+      }
+    }
+
+    function isCurrentFavorite() {
+      return state.currentNum > 0 && state.favorites.includes(state.currentText);
+    }
+
+    function updateUI() {
+      document.getElementById("tapsVal").textContent = state.taps;
+      document.getElementById("uniqueVal").textContent = state.seen.length;
+      document.getElementById("treatsVal").textContent = state.treats;
+      document.getElementById("favCountVal").textContent = state.favorites.length;
+      document.getElementById("soundBtn").textContent = state.soundOn ? "🔊" : "🔇";
+
+      document.getElementById("complimentTag").textContent =
+        state.currentNum > 0
+          ? `Комплимент для Вики #${state.currentNum} · Не повторяется`
+          : "Для самой особенной Вики";
+      document.getElementById("complimentText").textContent = state.currentText;
+
+      const favBtn = document.getElementById("favToggleBtn");
+      const saved = isCurrentFavorite();
+      favBtn.classList.toggle("saved", saved);
+      favBtn.textContent = saved ? "❤️ В избранном" : "🤍 В избранное";
+
+      const disabled = state.treats <= 0;
+      document.getElementById("treatFish").disabled = disabled;
+      document.getElementById("treatMilk").disabled = disabled;
+      document.getElementById("treatCookie").disabled = disabled;
+    }
+
+    function animateCat(faceEmoji = null) {
+      const catBtn = document.getElementById("catBtn");
+      const catFace = document.getElementById("catFace");
+      catFace.textContent = faceEmoji || CAT_FACES[state.taps % CAT_FACES.length];
+      catBtn.classList.remove("squish");
+      void catBtn.offsetWidth;
+      catBtn.classList.add("squish");
+      setTimeout(() => catBtn.classList.remove("squish"), 130);
+
+      const box = document.getElementById("complimentBox");
+      box.classList.remove("card-pop");
+      void box.offsetWidth;
+      box.classList.add("card-pop");
+    }
+
+    function handleCatTap(e) {
+      state.taps += 1;
+      if (state.taps % 8 === 0) {
+        state.treats += 1;
+      }
+      state.currentNum = state.taps;
+      state.currentText = pickNextUniqueCompliment();
+
+      sfx.meowTap();
+      animateCat();
+      spawnBurst(e.clientX, e.clientY, null, 1);
+      saveState();
+      updateUI();
+    }
+
+    function feedTreat(icon, bonusHearts) {
+      if (state.treats <= 0) return;
+      state.treats -= 1;
+      state.taps += bonusHearts;
+      state.currentNum = state.taps;
+      state.currentText = pickNextUniqueCompliment();
+
+      sfx.treatYum();
+      animateCat("😻");
+      spawnBurst(null, null, icon, 3);
+      saveState();
+      updateUI();
+    }
+    document.getElementById("catBtn").addEventListener("pointerdown", handleCatTap);
+
+    document.getElementById("treatFish").addEventListener("click", () => feedTreat("🐟", 3));
+    document.getElementById("treatMilk").addEventListener("click", () => feedTreat("🥛", 4));
+    document.getElementById("treatCookie").addEventListener("click", () => feedTreat("🍪", 5));
+
+    document.getElementById("favToggleBtn").addEventListener("click", () => {
+      if (state.currentNum <= 0) return;
+      const idx = state.favorites.indexOf(state.currentText);
+      if (idx >= 0) {
+        state.favorites.splice(idx, 1);
+      } else {
+        state.favorites.unshift(state.currentText);
+      }
+      saveState();
+      updateUI();
+    });
+
+    function renderFavoritesList() {
+      const box = document.getElementById("favList");
+      if (!state.favorites.length) {
+        box.innerHTML = `<div class="fav-item">Пока нет избранных комплиментов — нажми «🤍 В избранное» на карточке!</div>`;
+        return;
+      }
+      box.innerHTML = state.favorites
+        .map((txt, i) => `<div class="fav-item"><b>#${i + 1}</b> ${txt}</div>`)
+        .join("");
+    }
+
+    document.getElementById("openFavBtn").addEventListener("click", () => {
+      renderFavoritesList();
+      document.getElementById("favModal").classList.add("open");
+    });
+
+    document.getElementById("closeFavBtn").addEventListener("click", () => {
+      document.getElementById("favModal").classList.remove("open");
+    });
+
+    document.getElementById("soundBtn").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      updateUI();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      seenSet.clear();
+      extraCounter = 1;
+      state = structuredClone(defaultState);
+      sfx.resetSound();
+      saveState();
+      updateUI();
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
